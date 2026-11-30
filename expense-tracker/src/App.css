@@ -1,0 +1,158 @@
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #4f46e5;
+  --income: #16a34a;
+  --expense: #dc2626;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.app-header {
+  background: var(--primary);
+  color: #fff;
+  padding: 1.25rem;
+  text-align: center;
+}
+.app-header h1 { margin: 0; font-size: 1.5rem; }
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+/* Summary cards: 3 across on desktop, stacked on phones */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.summary-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  border-left: 5px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.summary-card.income { border-color: var(--income); }
+.summary-card.expense { border-color: var(--expense); }
+.summary-card.balance-positive { border-color: var(--primary); }
+.summary-card.balance-negative { border-color: var(--expense); }
+.summary-label { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.summary-value { margin: 0.35rem 0 0; font-size: 1.5rem; }
+
+/* Form and list side by side on wide screens, stacked on small ones */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 360px 1fr; align-items: start; }
+}
+
+.transaction-form,
+.transaction-list {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.transaction-form h2,
+.transaction-list h2 { margin-top: 0; font-size: 1.15rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.span-2 { grid-column: span 2; }
+
+input, select {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  width: 100%;
+  background: #fff;
+}
+input:focus, select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+.form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.error { color: var(--expense); font-size: 0.9rem; margin: 0.75rem 0 0; }
+
+.btn {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.btn:hover { filter: brightness(0.96); }
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); flex: 1; }
+.btn.danger { color: var(--expense); border-color: #fecaca; }
+.btn.small { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.list-header select { width: auto; min-width: 180px; }
+
+.transaction-list ul { list-style: none; padding: 0; margin: 0; }
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.transaction-info { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.meta { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  background: #eef2ff;
+  color: var(--primary);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.transaction-right { display: flex; align-items: center; gap: 0.75rem; }
+.amount { font-weight: 600; white-space: nowrap; }
+.amount.income { color: var(--income); }
+.amount.expense { color: var(--expense); }
+.item-actions { display: flex; gap: 0.4rem; }
+.empty { color: var(--muted); text-align: center; padding: 2rem 0; }
+
+/* Phones */
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .transaction-right { width: 100%; justify-content: space-between; }
+}
