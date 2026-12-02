@@ -16,12 +16,23 @@ const STORAGE_KEY = 'todo-tasks'
 const THEME_KEY = 'todo-theme'
 const SOUND_KEY = 'todo-sound'
 
+const VIEW_TITLES = {
+  all: 'All tasks',
+  pending: 'Pending',
+  completed: 'Completed',
+  calendar: 'Calendar',
+}
+
+const CATEGORIES = ['all', 'Work', 'Personal', 'Study']
+
 function App() {
   const [tasks, setTasks] = useState(() => loadTasks(STORAGE_KEY))
 
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [view, setView] = useState('all') // all | pending | completed | calendar
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [completedOpen, setCompletedOpen] = useState(true)
 
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark')
 
@@ -110,110 +121,183 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reminderKeyString, soundOn])
 
-  const visibleTasks = tasks.filter(t =>
+  // Filters
+  const matches = (t) =>
     t.title.toLowerCase().includes(search.toLowerCase()) &&
-    (statusFilter === 'all' || (statusFilter === 'completed' ? t.completed : !t.completed)) &&
     (categoryFilter === 'all' || t.category === categoryFilter)
+
+  const pendingAll = tasks.filter(t => !t.completed)
+  const completedAll = tasks.filter(t => t.completed)
+  const pendingCount = pendingAll.length
+  const completedCount = completedAll.length
+
+  const pendingList = view === 'completed' || view === 'calendar' ? [] : pendingAll.filter(matches)
+  const completedList = view === 'pending' || view === 'calendar' ? [] : completedAll.filter(matches)
+  const nothingShown = view !== 'calendar' && pendingList.length === 0 && completedList.length === 0
+
+  const selectView = (key) => {
+    setView(key)
+    setSidebarOpen(false)
+  }
+
+  const selectCategory = (cat) => {
+    setCategoryFilter(cat)
+    setSidebarOpen(false)
+  }
+
+  const focusNewTask = () => {
+    document.getElementById('new-task-title')?.focus()
+    setSidebarOpen(false)
+  }
+
+  const renderTask = (task) => (
+    <TaskItem
+      key={task.id}
+      task={task}
+      existingTitles={tasks.filter(t => t.id !== task.id).map(t => t.title)}
+      onToggle={toggleTask}
+      onUpdate={updateTask}
+      onDelete={deleteTask}
+    />
   )
 
-  const completedCount = tasks.filter(t => t.completed).length
-  const pendingCount = tasks.length - completedCount
+  const navItems = [
+    { key: 'all', label: 'All tasks', icon: '✓', count: tasks.length },
+    { key: 'pending', label: 'Pending', icon: '○', count: pendingCount },
+    { key: 'completed', label: 'Completed', icon: '✔', count: completedCount },
+    { key: 'calendar', label: 'Calendar', icon: '▦', count: null },
+  ]
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>My To-Do List</h1>
-        <button className="theme-btn" onClick={() => setDarkMode(!darkMode)}>
-          {darkMode ? '☀️ Light' : '🌙 Dark'}
+    <div className={`app ${sidebarOpen ? 'sidebar-open' : ''}`}>
+      <header className="topbar">
+        <button
+          className="icon-btn menu-btn"
+          aria-label="Toggle menu"
+          onClick={() => setSidebarOpen(o => !o)}
+        >
+          ☰
+        </button>
+        <div className="brand">
+          <span className="brand-mark">✓</span>
+          <span>My To-Do List</span>
+        </div>
+        <input
+          type="search"
+          id="task-search"
+          name="search"
+          className="top-search"
+          placeholder="Search tasks"
+          aria-label="Search tasks"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <button
+          className="icon-btn"
+          aria-label="Toggle dark mode"
+          onClick={() => setDarkMode(!darkMode)}
+        >
+          {darkMode ? '☀️' : '🌙'}
         </button>
       </header>
 
-      <main className="container wide">
-        <div className="split">
-          <div className="split-left">
-            <section className="card">
-              <CalendarView tasks={tasks} onToggle={toggleTask} />
-            </section>
-          </div>
+      <div className="shell">
+        <aside className="sidebar">
+          <button className="create-btn" onClick={focusNewTask}>
+            <span className="create-plus">+</span> Create
+          </button>
 
-          <div className="split-right">
+          <nav className="nav" aria-label="Task views">
+            {navItems.map(item => (
+              <button
+                key={item.key}
+                className={`nav-item ${view === item.key ? 'active' : ''}`}
+                onClick={() => selectView(item.key)}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-label">{item.label}</span>
+                {item.count !== null && <span className="nav-count">{item.count}</span>}
+              </button>
+            ))}
+          </nav>
+
+          <div className="sidebar-heading">Categories</div>
+          <nav className="nav" aria-label="Filter by category">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat}
+                className={`nav-item ${categoryFilter === cat ? 'active' : ''}`}
+                onClick={() => selectCategory(cat)}
+              >
+                <span className="nav-icon">#</span>
+                <span className="nav-label">{cat === 'all' ? 'All categories' : cat}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="sidebar-heading">Settings</div>
+          <div className="sidebar-settings">
+            <NotificationSettings subscription={subscription} onChange={setSubscription} />
+            <SoundSettings soundOn={soundOn} onChange={setSoundOn} />
+          </div>
+        </aside>
+
+        <main className="main">
+          <section className="panel">
+            <div className="panel-head">
+              <h2>
+                {VIEW_TITLES[view]}
+                {categoryFilter !== 'all' && <span className="subtle"> · {categoryFilter}</span>}
+              </h2>
+              <span className="subtle">{pendingCount} pending · {completedCount} completed</span>
+            </div>
+
             <ReminderPanel
               reminders={reminders}
               onSnooze={snoozeTask}
               onComplete={completeTask}
             />
 
-            <section className="card">
-              <NotificationSettings subscription={subscription} onChange={setSubscription} />
-            </section>
-
-            <section className="card">
-              <SoundSettings soundOn={soundOn} onChange={setSoundOn} />
-            </section>
-
-            <section className="card">
+            <div className="add-task">
               <TaskForm
                 onAdd={addTask}
                 existingTitles={tasks.map(t => t.title)}
               />
-            </section>
+            </div>
 
-            <section className="card stats">
-              <div><strong>{tasks.length}</strong><span>Total</span></div>
-              <div><strong>{completedCount}</strong><span>Completed</span></div>
-              <div><strong>{pendingCount}</strong><span>Pending</span></div>
-            </section>
+            {view === 'calendar' ? (
+              <CalendarView tasks={tasks} onToggle={toggleTask} />
+            ) : (
+              <>
+                {pendingList.length > 0 && (
+                  <ul className="task-list">{pendingList.map(renderTask)}</ul>
+                )}
 
-            <section className="card">
-              <div className="toolbar">
-                <input
-                  type="search"
-                  id="task-search"
-                  name="search"
-                  placeholder="Search tasks..."
-                  aria-label="Search tasks"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <select
-                  aria-label="Filter by status"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All status</option>
-                  <option value="pending">Pending</option>
-                  <option value="completed">Completed</option>
-                </select>
-                <select
-                  aria-label="Filter by category"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                >
-                  <option value="all">All categories</option>
-                  <option value="Work">Work</option>
-                  <option value="Personal">Personal</option>
-                  <option value="Study">Study</option>
-                </select>
-              </div>
+                {view === 'all' && completedList.length > 0 && (
+                  <div className="completed-section">
+                    <button
+                      className="completed-toggle"
+                      aria-expanded={completedOpen}
+                      onClick={() => setCompletedOpen(o => !o)}
+                    >
+                      {completedOpen ? '▾' : '▸'} Completed ({completedList.length})
+                    </button>
+                    {completedOpen && (
+                      <ul className="task-list">{completedList.map(renderTask)}</ul>
+                    )}
+                  </div>
+                )}
 
-              <ul className="task-list">
-                {visibleTasks.map(task => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    existingTitles={tasks.filter(t => t.id !== task.id).map(t => t.title)}
-                    onToggle={toggleTask}
-                    onUpdate={updateTask}
-                    onDelete={deleteTask}
-                  />
-                ))}
-              </ul>
+                {view === 'completed' && completedList.length > 0 && (
+                  <ul className="task-list">{completedList.map(renderTask)}</ul>
+                )}
 
-              {visibleTasks.length === 0 && <p className="empty">No tasks found.</p>}
-            </section>
-          </div>
-        </div>
-      </main>
+                {nothingShown && <p className="empty">No tasks found.</p>}
+              </>
+            )}
+          </section>
+        </main>
+      </div>
     </div>
   )
 }
