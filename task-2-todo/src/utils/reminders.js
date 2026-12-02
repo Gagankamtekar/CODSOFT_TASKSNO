@@ -15,11 +15,12 @@ export const SNOOZE_OPTIONS = [
 ]
 
 // Groups open tasks into:
-//   now      = due today and its time has arrived
+//   now      = due today and its time has arrived (currentTime >= dueTime)
 //   overdue  = due before today
-//   today    = due today, no time yet or time still ahead
+//   today    = due today with no time set
 //   tomorrow = due tomorrow
-// Completed and currently snoozed tasks are left out.
+// Timed tasks due today whose time hasn't arrived yet are left out until it does.
+// Completed and currently snoozed tasks are also left out.
 export function getReminders(tasks, { todayISO, nowMs = Date.now(), nowTime = '' }) {
   const result = { now: [], overdue: [], today: [], tomorrow: [] }
   if (!Array.isArray(tasks) || !todayISO) return result
@@ -33,9 +34,13 @@ export function getReminders(tasks, { todayISO, nowMs = Date.now(), nowTime = ''
     if (task.dueDate < todayISO) {
       result.overdue.push(task)
     } else if (task.dueDate === todayISO) {
-      // "HH:MM" strings compare correctly as text
-      if (task.dueTime && nowTime && task.dueTime <= nowTime) result.now.push(task)
-      else result.today.push(task)
+      if (!task.dueTime) {
+        result.today.push(task)
+      } else if (nowTime && task.dueTime <= nowTime) {
+        // "HH:MM" strings compare correctly as text
+        result.now.push(task)
+      }
+      // Otherwise the scheduled time hasn't arrived, so it stays out of Reminders
     } else if (task.dueDate === tomorrowISO) {
       result.tomorrow.push(task)
     }

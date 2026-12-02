@@ -18,6 +18,44 @@ export function registerServiceWorker() {
   else window.addEventListener('load', register)
 }
 
+// Sends a request to the push server and returns the parsed JSON body.
+// Throws a readable Error for network failures, non-2xx responses, and bad JSON.
+async function request(path, options = {}, action) {
+  let res
+  try {
+    res = await fetch(`${API}${path}`, options)
+  } catch {
+    throw new Error(`${action}: the push server is not reachable. Is it running?`)
+  }
+
+  const body = await res.text().catch(() => '')
+  const isJson = (res.headers.get('content-type') ?? '').includes('application/json')
+
+  let data = null
+  if (body && isJson) {
+    try {
+      data = JSON.parse(body)
+    } catch {
+      throw new Error(`${action}: the server returned invalid JSON.`)
+    }
+  }
+
+  if (!res.ok) {
+    // Prefer the server's own error message, then fall back to raw text or status text
+    const serverMessage = data?.error || body.slice(0, 200) || res.statusText || 'Unknown error'
+    throw new Error(`${action} (${res.status}): ${serverMessage}`)
+  }
+
+  return data ?? {}
+}
+
+// Confirms the server reported success in its response body
+function assertOk(data, action) {
+  if (data?.ok !== true) {
+    throw new Error(`${action}: the server did not confirm the request.`)
+  }
+}
+
 // Returns the current push subscription, or null
 export async function getCurrentSubscription() {
   if (!isPushSupported()) return null
@@ -36,36 +74,58 @@ export async function enablePush() {
   const existing = await reg.pushManager.getSubscription()
   if (existing) return existing
 
-  const res = await fetch(`${API}/api/push/public-key`)
-  if (!res.ok) throw new Error('Push server is not reachable. Is it running?')
-  const { key } = await res.json()
+  const data = await request('/api/push/public-key', {}, 'Could not load the push key')
+  if (typeof data.key !== 'string' || data.key.trim() === '') {
+    throw new Error('Could not load the push key: the server returned no valid key.')
+  }
 
   return reg.pushManager.subscribe({
     userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(key),
+    applicationServerKey: urlBase64ToUint8Array(data.key),
   })
 }
 
 export async function disablePush(subscription) {
-  await fetch(`${API}/api/push/unsubscribe`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ endpoint: subscription.endpoint }),
-  })
+  if (!subscription?.endpoint) {
+    throw new Error('Cannot disable push: no active subscription was found.')
+  }
+
+  const data = await request(
+    '/api/push/unsubscribe',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: subscription.endpoint }),
+    },
+    'Failed to unsubscribe'
+  )
+  assertOk(data, 'Failed to unsubscribe')
+
   await subscription.unsubscribe()
 }
 
 // Sends the subscription and a copy of the tasks to the server
-export function syncTasks(subscription, tasks) {
-  return fetch(`${API}/api/push/subscribe`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      subscription,
-      tzAhead: -new Date().getTimezoneOffset(), // minutes ahead of UTC
-      tasks,
-    }),
-  })
+export async function syncTasks(subscription, tasks) {
+  if (!subscription?.endpoint) {
+    throw new Error('Cannot sync tasks: no active subscription.')
+  }
+
+  const data = await request(
+    '/api/push/subscribe',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription,
+        tzAhead: -new Date().getTimezoneOffset(), // minutes ahead of UTC
+        tasks,
+      }),
+    },
+    'Failed to sync tasks'
+  )
+  assertOk(data, 'Failed to sync tasks')
+
+  return data
 }
 
 function urlBase64ToUint8Array(base64) {

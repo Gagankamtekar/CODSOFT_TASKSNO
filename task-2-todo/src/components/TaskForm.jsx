@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { validateTask, TITLE_MAX } from '../utils/validation'
 import { toISO, toHM } from '../utils/dates'
 
@@ -7,6 +7,14 @@ const EMPTY_FORM = { title: '', category: 'Personal', priority: 'Medium', dueDat
 export default function TaskForm({ onAdd, existingTitles = [] }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  // Hide the confirmation after a short delay
+  useEffect(() => {
+    if (!success) return
+    const id = setTimeout(() => setSuccess(''), 2500)
+    return () => clearTimeout(id)
+  }, [success])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -17,6 +25,7 @@ export default function TaskForm({ onAdd, existingTitles = [] }) {
       return next
     })
     setError('')
+    setSuccess('')
   }
 
   const handleSubmit = (e) => {
@@ -32,6 +41,7 @@ export default function TaskForm({ onAdd, existingTitles = [] }) {
     })
     if (validationError) {
       setError(validationError)
+      setSuccess('')
       return
     }
 
@@ -42,6 +52,7 @@ export default function TaskForm({ onAdd, existingTitles = [] }) {
       dueDate: form.dueDate,
       dueTime: form.dueTime,
     })
+    setSuccess(form.dueTime ? 'Task set' : 'Task added')
     setForm(EMPTY_FORM)
     setError('')
   }
@@ -91,6 +102,15 @@ export default function TaskForm({ onAdd, existingTitles = [] }) {
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
+      {success && (
+        <p
+          className="success"
+          role="status"
+          style={{ color: '#2e7d32', margin: '8px 0 0', fontWeight: 600 }}
+        >
+          {success}
+        </p>
+      )}
     </form>
   )
 }
