@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { validateTask, TITLE_MAX } from '../utils/validation'
 import { toISO, toHM } from '../utils/dates'
+import { PROTECTED_LIST } from '../utils/lists'
 
-const EMPTY_FORM = { title: '', category: 'Personal', priority: 'Medium', dueDate: '', dueTime: '' }
+const EMPTY_FORM = { title: '', category: PROTECTED_LIST, priority: 'Medium', dueDate: '', dueTime: '' }
 
-export default function TaskForm({ onAdd, existingTitles = [] }) {
+export default function TaskForm({ onAdd, existingTitles = [], lists = [] }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -75,9 +76,9 @@ export default function TaskForm({ onAdd, existingTitles = [] }) {
 
       <div className="form-row">
         <select id="new-task-category" name="category" value={form.category} onChange={handleChange}>
-          <option value="Work">Work</option>
-          <option value="Personal">Personal</option>
-          <option value="Study">Study</option>
+          {lists.map(list => (
+            <option key={list} value={list}>{list}</option>
+          ))}
         </select>
         <select id="new-task-priority" name="priority" value={form.priority} onChange={handleChange}>
           <option value="Low">Low priority</option>
