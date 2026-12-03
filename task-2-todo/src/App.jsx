@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 import TaskForm from './components/TaskForm'
 import TaskItem from './components/TaskItem'
@@ -6,6 +6,9 @@ import CalendarView from './components/CalendarView'
 import ReminderPanel from './components/ReminderPanel'
 import NotificationSettings from './components/NotificationSettings'
 import SoundSettings from './components/SoundSettings'
+import HeaderMenu from './components/HeaderMenu'
+import HelpModal from './components/HelpModal'
+import AccountPanel from './components/AccountPanel'
 import { loadTasks } from './utils/storage'
 import { getReminders } from './utils/reminders'
 import { getCurrentSubscription, syncTasks } from './utils/push'
@@ -15,6 +18,9 @@ import { toISO, toHM } from './utils/dates'
 const STORAGE_KEY = 'todo-tasks'
 const THEME_KEY = 'todo-theme'
 const SOUND_KEY = 'todo-sound'
+const USER_NAME_KEY = 'todo-user-name'
+const USER_EMAIL_KEY = 'todo-user-email'
+const GOOGLE_USER_KEY = 'todo-google-user'
 
 const VIEW_TITLES = {
   all: 'All tasks',
@@ -33,6 +39,20 @@ function App() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [completedOpen, setCompletedOpen] = useState(true)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  // Account details saved in this browser
+  const [userName, setUserName] = useState(() => localStorage.getItem(USER_NAME_KEY) ?? '')
+  const [userEmail, setUserEmail] = useState(() => localStorage.getItem(USER_EMAIL_KEY) ?? '')
+
+  // Google account details (null when signed out)
+  const [googleUser, setGoogleUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(GOOGLE_USER_KEY))
+    } catch {
+      return null
+    }
+  })
 
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark')
 
@@ -62,6 +82,19 @@ function App() {
   }, [soundOn])
 
   useEffect(() => {
+    localStorage.setItem(USER_NAME_KEY, userName)
+  }, [userName])
+
+  useEffect(() => {
+    localStorage.setItem(USER_EMAIL_KEY, userEmail)
+  }, [userEmail])
+
+  useEffect(() => {
+    if (googleUser) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(googleUser))
+    else localStorage.removeItem(GOOGLE_USER_KEY)
+  }, [googleUser])
+
+  useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30 * 1000)
     return () => clearInterval(id)
   }, [])
@@ -76,6 +109,13 @@ function App() {
     if (!subscription) return
     syncTasks(subscription, tasks).catch(err => console.error('Could not sync tasks', err))
   }, [subscription, tasks])
+
+  const handleGoogleSignIn = useCallback((user) => setGoogleUser(user), [])
+
+  const signOutGoogle = () => {
+    window.google?.accounts?.id?.disableAutoSelect()
+    setGoogleUser(null)
+  }
 
   const addTask = (newTask) =>
     setTasks(prev => [{ id: crypto.randomUUID(), completed: false, snoozedUntil: null, ...newTask }, ...prev])
@@ -168,6 +208,24 @@ function App() {
     { key: 'calendar', label: 'Calendar', icon: '▦', count: null },
   ]
 
+  // Google details take priority, then the locally saved ones
+  const displayName = googleUser?.name || userName.trim() || 'Your name'
+  const displayEmail = googleUser?.email || userEmail.trim() || 'No email added'
+  const nameForInitial = googleUser?.name || userName.trim()
+  const initial = nameForInitial ? nameForInitial[0].toUpperCase() : 'U'
+
+  const renderAvatar = (sizeClass = '') =>
+    googleUser?.picture ? (
+      <img
+        src={googleUser.picture}
+        alt=""
+        referrerPolicy="no-referrer"
+        className={`avatar avatar-photo ${sizeClass}`}
+      />
+    ) : (
+      <span className={`avatar ${sizeClass}`}>{initial}</span>
+    )
+
   return (
     <div className={`app ${sidebarOpen ? 'sidebar-open' : ''}`}>
       <header className="topbar">
@@ -178,10 +236,18 @@ function App() {
         >
           ☰
         </button>
+
         <div className="brand">
-          <span className="brand-mark">✓</span>
-          <span>My To-Do List</span>
+          <img
+            src="/logo-header.png"
+            alt=""
+            className="brand-logo-icon"
+            width="40"
+            height="40"
+          />
+          <span className="brand-text">My To-Do List</span>
         </div>
+
         <input
           type="search"
           id="task-search"
@@ -192,14 +258,54 @@ function App() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button
-          className="icon-btn"
-          aria-label="Toggle dark mode"
-          onClick={() => setDarkMode(!darkMode)}
-        >
-          {darkMode ? '☀️' : '🌙'}
-        </button>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Help"
+            title="Help"
+            onClick={() => setHelpOpen(true)}
+          >
+            ?
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            onClick={() => setDarkMode(!darkMode)}
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+
+          <HeaderMenu
+            label="Account"
+            panelClassName="account-panel"
+            trigger={renderAvatar()}
+          >
+            {({ close }) => (
+              <AccountPanel
+                onClose={close}
+                googleUser={googleUser}
+                onGoogleSignIn={handleGoogleSignIn}
+                onSignOut={signOutGoogle}
+                displayName={displayName}
+                displayEmail={displayEmail}
+                avatar={renderAvatar('acct-avatar')}
+                userName={userName}
+                setUserName={setUserName}
+                userEmail={userEmail}
+                setUserEmail={setUserEmail}
+                stats={{ total: tasks.length, completed: completedCount, pending: pendingCount }}
+              />
+            )}
+          </HeaderMenu>
+        </div>
       </header>
+
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
       <div className="shell">
         <aside className="sidebar">
