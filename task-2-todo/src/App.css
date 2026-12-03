@@ -3,6 +3,7 @@
   --bg: #f8f9fa;
   --sidebar: #f8f9fa;
   --card: #ffffff;
+  --acct-card: #f1f3f4;
   --text: #1f1f1f;
   --muted: #5f6368;
   --border: #dadce0;
@@ -24,6 +25,7 @@ body.dark {
   --bg: #181818;
   --sidebar: #181818;
   --card: #1f1f1f;
+  --acct-card: #131313;
   --text: #e8eaed;
   --muted: #9aa0a6;
   --border: #3c4043;
@@ -82,15 +84,19 @@ h1, h2 { margin: 0; }
   min-width: 170px;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
-  font-weight: 700;
+/* Header logo icon (lightbulb) */
+.brand-logo-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
+  display: block;
+}
+
+/* "My To-Do List" text beside the icon */
+.brand-text {
+  font-size: 1.15rem;
+  font-weight: 500;
 }
 
 .top-search {
@@ -124,6 +130,377 @@ h1, h2 { margin: 0; }
 .icon-btn:hover { background: var(--hover); }
 
 .menu-btn { display: none; }
+
+/* ============ HEADER ACTIONS ============ */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.header-menu { position: relative; }
+
+.header-menu-trigger.open { background: var(--hover); }
+
+.header-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 240px;
+  max-width: calc(100vw - 24px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Account panel: Google-style card menu */
+.header-menu-panel.account-panel {
+  width: 360px;
+  min-width: 320px;
+  padding: 8px;
+  border-radius: 28px;
+  border: none;
+  gap: 0;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Google profile photo used in place of the initial */
+.avatar-photo {
+  object-fit: cover;
+  display: block;
+  padding: 0;
+}
+
+/* ============ ACCOUNT PANEL ============ */
+.acct {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 4px 8px;
+}
+
+.acct-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.acct-close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  color: var(--text);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.acct-card {
+  background: var(--acct-card);
+  border-radius: 20px;
+  padding: 12px 14px;
+}
+
+.acct-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.acct-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Bigger avatar inside the Account panel, overrides .avatar size */
+.acct-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 1.6rem;
+}
+
+.acct-edit-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.acct-edit-badge:hover { background: var(--hover); }
+
+.acct-id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.acct-id strong {
+  font-size: 1.05rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-id span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-chevron {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 50%;
+}
+
+.acct-stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.acct-stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.acct-stats strong {
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.acct-stats span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Local edit form (signed-out users only) */
+.acct-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.acct-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.acct-edit input { width: 100%; }
+
+.acct-done {
+  align-self: flex-end;
+  margin-top: 6px;
+}
+
+/* Menu rows */
+.acct-menu {
+  margin-top: 8px;
+  background: var(--acct-card);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.acct-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+  box-shadow: none;
+}
+
+.acct-row-btn:hover { background: var(--hover); }
+
+.acct-row-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.acct-row-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.acct-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 18px;
+}
+
+.acct-signin {
+  display: flex;
+  justify-content: center;
+  padding: 12px 14px;
+}
+
+.acct-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0;
+  padding: 8px;
+}
+
+/* Bottom "Manage" button */
+.acct-manage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--acct-card);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.acct-manage:hover { background: var(--hover); }
+
+.g-logo {
+  font-weight: 700;
+  font-size: 1.15rem;
+  background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============ QUICK MENU ITEMS ============ */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  box-shadow: none;
+}
+
+.menu-item:hover { background: var(--hover); }
+
+.menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ============ HELP MODAL ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-head h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.help-list { margin: 0; }
+
+.help-item { margin-bottom: 14px; }
+
+.help-item dt {
+  font-weight: 500;
+}
+
+.help-item dd {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 
 /* ============ LAYOUT ============ */
 .app {
@@ -762,6 +1139,11 @@ body.dark .tag { background: #2d2f33; }
     min-height: 0;
   }
 
+  .header-menu-panel.account-panel {
+    width: calc(100vw - 24px);
+    min-width: 0;
+  }
+
   .cal-cell { min-height: 60px; padding: 0.2rem; }
   .cal-chip { font-size: 0.6rem; padding: 2px 3px; }
   .cal-grid.single .cal-cell { min-height: 120px; }
@@ -770,7 +1152,7 @@ body.dark .tag { background: #2d2f33; }
 }
 
 @media (max-width: 560px) {
-  .brand span:last-child { display: none; }
+  .brand-text { display: none; }
   .brand { min-width: 0; }
   .top-search { display: none; }
 }
