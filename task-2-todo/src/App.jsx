@@ -463,7 +463,7 @@ function App() {
                   <ul className="task-list">{completedList.map(renderTask)}</ul>
                 )}
 
-                {nothingShown && <p className="empty">No tasks found.</p>}
+                {nothingShown && <p className="empty">No tasks yet. Add your first one above and make today a great one.</p>}
               </>
             )}
           </section>
