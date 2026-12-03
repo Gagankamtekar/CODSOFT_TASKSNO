@@ -59,6 +59,7 @@ export function loadTasks(key) {
         ? item.dueTime
         : '',
       snoozedUntil: typeof item.snoozedUntil === 'number' ? item.snoozedUntil : null,
+      starred: item.starred === true,
     })
   })
 
