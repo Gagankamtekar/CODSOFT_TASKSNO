@@ -914,8 +914,21 @@ body.dark .tag { background: #2d2f33; }
   font-size: 0.85rem;
 }
 
-.actions button.delete { color: var(--danger); }
+.actions button.delete {
+  color: var(--danger);
+}
 
+/* Star toggle on each task */
+.star-btn {
+  padding: 4px 6px;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.star-btn.starred {
+  color: var(--warning);
+}
 .completed-section {
   margin-top: 12px;
   border-top: 1px solid var(--border);

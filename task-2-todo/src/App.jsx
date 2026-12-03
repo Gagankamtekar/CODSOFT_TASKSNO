@@ -27,6 +27,7 @@ const VIEW_TITLES = {
   pending: 'Pending',
   completed: 'Completed',
   calendar: 'Calendar',
+  Starred: 'Starred',
 }
 
 const CATEGORIES = ['all', 'Work', 'Personal', 'Study']
@@ -118,7 +119,7 @@ function App() {
   }
 
   const addTask = (newTask) =>
-    setTasks(prev => [{ id: crypto.randomUUID(), completed: false, snoozedUntil: null, ...newTask }, ...prev])
+    setTasks(prev => [{ id: crypto.randomUUID(), completed: false, snoozedUntil: null, starred: false, ...newTask }, ...prev])
 
   const toggleTask = (id) =>
     setTasks(prev => prev.map(t => (t.id === id ? { ...t, completed: !t.completed } : t)))
@@ -129,8 +130,12 @@ function App() {
   const deleteTask = (id) =>
     setTasks(prev => prev.filter(t => t.id !== id))
 
+  const toggleStar = (id) =>
+  setTasks(prev => prev.map(t => (t.id === id ? { ...t, starred: !t.starred } : t)))
+
   const snoozeTask = (id, ms) => updateTask(id, { snoozedUntil: Date.now() + ms })
   const completeTask = (id) => updateTask(id, { completed: true, snoozedUntil: null })
+  const starredCount = tasks.filter(t => t.starred).length
 
   const current = new Date(now)
   const reminders = getReminders(tasks, {
@@ -164,7 +169,8 @@ function App() {
   // Filters
   const matches = (t) =>
     t.title.toLowerCase().includes(search.toLowerCase()) &&
-    (categoryFilter === 'all' || t.category === categoryFilter)
+    (categoryFilter === 'all' || t.category === categoryFilter) &&
+    (view !== 'Starred' || t.starred)
 
   const pendingAll = tasks.filter(t => !t.completed)
   const completedAll = tasks.filter(t => t.completed)
@@ -198,11 +204,13 @@ function App() {
       onToggle={toggleTask}
       onUpdate={updateTask}
       onDelete={deleteTask}
+      onToggleStar={toggleStar}
     />
   )
 
   const navItems = [
     { key: 'all', label: 'All tasks', icon: '✓', count: tasks.length },
+    { key: 'starred', label: 'Starred', icon: '★', count: starredCount },
     { key: 'pending', label: 'Pending', icon: '○', count: pendingCount },
     { key: 'completed', label: 'Completed', icon: '✔', count: completedCount },
     { key: 'calendar', label: 'Calendar', icon: '▦', count: null },
@@ -379,7 +387,7 @@ function App() {
                   <ul className="task-list">{pendingList.map(renderTask)}</ul>
                 )}
 
-                {view === 'all' && completedList.length > 0 && (
+                {(view === 'all' || view === 'starred') && completedList.length > 0 && (
                   <div className="completed-section">
                     <button
                       className="completed-toggle"
