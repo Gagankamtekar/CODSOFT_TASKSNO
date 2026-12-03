@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { validateTask, TITLE_MAX } from '../utils/validation'
 import { toISO, toHM } from '../utils/dates'
 
-export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate, onDelete }) {
+export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate, onDelete ,onToggleStar}) {
   const [editing, setEditing] = useState(false)
   const [editError, setEditError] = useState('')
   const [draft, setDraft] = useState({ title: '', category: 'Personal', priority: 'Medium', dueDate: '', dueTime: '' })
@@ -168,6 +168,9 @@ export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate
           <button onClick={startEdit}>Edit</button>
         )}
         <button className="delete" onClick={() => onDelete(task.id)}>Delete</button>
+        <button className="star" onClick={() => onToggleStar(task.id)} aria-label={task.starred ? "Unstar" : "Star"}>
+          {task.starred ? '★' : '☆'}
+        </button>
       </div>
     </li>
   )
