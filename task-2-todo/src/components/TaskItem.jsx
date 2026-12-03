@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { validateTask, TITLE_MAX } from '../utils/validation'
 import { toISO, toHM } from '../utils/dates'
+import { PROTECTED_LIST } from '../utils/lists'
 
-export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate, onDelete ,onToggleStar}) {
+export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate, onDelete, onToggleStar, lists = [] }) {
   const [editing, setEditing] = useState(false)
   const [editError, setEditError] = useState('')
-  const [draft, setDraft] = useState({ title: '', category: 'Personal', priority: 'Medium', dueDate: '', dueTime: '' })
+  const [draft, setDraft] = useState({ title: '', category: PROTECTED_LIST, priority: 'Medium', dueDate: '', dueTime: '' })
 
   const now = new Date()
   const today = toISO(now)
@@ -115,9 +116,9 @@ export default function TaskItem({ task, existingTitles = [], onToggle, onUpdate
                 value={draft.category}
                 onChange={(e) => updateDraft('category', e.target.value)}
               >
-                <option value="Work">Work</option>
-                <option value="Personal">Personal</option>
-                <option value="Study">Study</option>
+                {lists.map(list => (
+                  <option key={list} value={list}>{list}</option>
+                ))}
               </select>
 
               <select
