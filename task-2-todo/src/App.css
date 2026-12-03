@@ -967,6 +967,7 @@ body.dark .tag { background: #2d2f33; }
 .star-btn.starred {
   color: var(--warning);
 }
+
 .completed-section {
   margin-top: 12px;
   border-top: 1px solid var(--border);
@@ -1161,11 +1162,22 @@ body.dark .tag { background: #2d2f33; }
 }
 
 /* ============ RESPONSIVE ============ */
-@media (max-width: 900px) {
+
+/* Laptop and small desktop */
+@media (max-width: 1100px) {
   .sidebar { width: 220px; }
-  .brand { min-width: 0; }
+  .main { padding: 8px 16px 24px 8px; }
 }
 
+/* Tablet */
+@media (max-width: 900px) {
+  .sidebar { width: 200px; }
+  .brand { min-width: 0; }
+  .top-search { max-width: 360px; }
+  .cal-cell { min-height: 72px; }
+}
+
+/* Phone and small tablet: sidebar becomes a slide-in drawer */
 @media (max-width: 768px) {
   .menu-btn { display: grid; }
 
@@ -1174,6 +1186,7 @@ body.dark .tag { background: #2d2f33; }
     top: 64px;
     left: 0;
     bottom: 0;
+    width: 256px;
     z-index: 30;
     background: var(--card);
     transform: translateX(-100%);
@@ -1190,20 +1203,98 @@ body.dark .tag { background: #2d2f33; }
     min-height: 0;
   }
 
+  .panel-head h2 { font-size: 1.2rem; }
+
   .header-menu-panel.account-panel {
     width: calc(100vw - 24px);
     min-width: 0;
   }
 
+  .cal-header { justify-content: center; }
   .cal-cell { min-height: 60px; padding: 0.2rem; }
   .cal-chip { font-size: 0.6rem; padding: 2px 3px; }
   .cal-grid.single .cal-cell { min-height: 120px; }
   .cal-grid.single .cal-chip { font-size: 0.85rem; }
-  .cal-header { justify-content: center; }
 }
 
+/* Small phone */
 @media (max-width: 560px) {
   .brand-text { display: none; }
   .brand { min-width: 0; }
   .top-search { display: none; }
+
+  .panel {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .add-task .form-row:first-child {
+    flex-wrap: wrap;
+  }
+
+  .add-task .form-row:first-child button[type="submit"] {
+    width: 100%;
+  }
+
+  .actions { flex-wrap: wrap; }
+}
+
+/* ============ MOBILE FIXES (phones up to 768px) ============ */
+@media (max-width: 768px) {
+  /* Account panel: fixed under the header so it can't go off-screen */
+  .header-menu-panel.account-panel {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+  }
+
+  /* Sidebar drawer: never wider than most of the screen */
+  .sidebar {
+    width: min(256px, 80vw);
+  }
+
+  /* Dark backdrop behind the open drawer (starts below the header) */
+  .sidebar-open::after {
+    content: "";
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 25;
+  }
+
+  /* Header: keep items evenly spaced on narrow screens */
+  .topbar {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .header-actions { gap: 0; }
+}
+
+/* Very small phones (320px to 380px) */
+@media (max-width: 380px) {
+  .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .panel { padding: 10px; }
+
+  .add-task .form-row:first-child input[name="title"] {
+    font-size: 0.95rem;
+  }
 }
