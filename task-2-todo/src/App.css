@@ -53,10 +53,20 @@ html, body {
 
 body {
   font-family: "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(120, 170, 255, 0.55), transparent 45%),
+    radial-gradient(circle at 60% 55%, rgba(170, 130, 255, 0.45), transparent 45%),
+    radial-gradient(circle at 88% 88%, rgba(255, 200, 180, 0.6), transparent 40%),
+    linear-gradient(160deg, #cfe6ff 0%, #e9d9ff 45%, #ffe3d3 100%);
+  background-attachment: fixed;
   color: var(--text);
   line-height: 1.5;
   transition: background 0.2s, color 0.2s;
+}
+
+body.dark {
+  background-image: none;
 }
 
 h1, h2 { margin: 0; }
@@ -68,7 +78,7 @@ h1, h2 { margin: 0; }
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  background: var(--bg);
+  background: transparent;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -519,7 +529,7 @@ h1, h2 { margin: 0; }
   width: 256px;
   flex-shrink: 0;
   padding: 8px 12px 24px;
-  background: var(--sidebar);
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: 4px;
