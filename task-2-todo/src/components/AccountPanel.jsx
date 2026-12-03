@@ -188,17 +188,11 @@ export default function AccountPanel({
               Sign out
             </button>
           </>
-        ) : (
+        ) : GOOGLE_CLIENT_ID ? (
           <div className="acct-signin">
-            {GOOGLE_CLIENT_ID ? (
-              <GoogleSignIn onSignedIn={onGoogleSignIn} />
-            ) : (
-              <p className="acct-hint">
-                Google sign-in setup nahi. .env madhe VITE_GOOGLE_CLIENT_ID theva.
-              </p>
-            )}
+            <GoogleSignIn onSignedIn={onGoogleSignIn} />
           </div>
-        )}
+        ) : null}
       </div>
 
       {signedIn ? (
