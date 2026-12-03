@@ -1,4 +1,3 @@
-const CATEGORIES = ['Work', 'Personal', 'Study']
 const PRIORITIES = ['Low', 'Medium', 'High']
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -51,7 +50,9 @@ export function loadTasks(key) {
       id,
       title,
       completed: item.completed === true,
-      category: CATEGORIES.includes(item.category) ? item.category : 'Personal',
+      category: typeof item.category === 'string' && item.category.trim()
+  ? item.category.trim()
+  : 'Personal',
       priority: PRIORITIES.includes(item.priority) ? item.priority : 'Medium',
       dueDate,
       // A time only makes sense with a date
