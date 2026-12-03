@@ -632,6 +632,44 @@ body.dark .create-btn { background: #2a2b2e; border-color: transparent; }
 
 .nav-item.active .nav-count { color: inherit; }
 
+/* Lists in the sidebar */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.list-row .nav-item { flex: 1; min-width: 0; }
+
+.list-delete {
+  padding: 2px 8px;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--muted);
+  border-radius: 50%;
+}
+
+.list-delete:hover { color: var(--danger); }
+
+.new-list-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 8px 0;
+}
+
+.new-list-form input {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.new-list-form button {
+  font-size: 0.85rem;
+  padding: 0.4rem 0.7rem;
+}
+
 .sidebar-heading {
   margin: 16px 16px 4px;
   font-size: 0.8rem;
