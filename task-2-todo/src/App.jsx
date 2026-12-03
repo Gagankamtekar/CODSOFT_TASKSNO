@@ -14,6 +14,7 @@ import { getReminders } from './utils/reminders'
 import { getCurrentSubscription, syncTasks } from './utils/push'
 import { playChime } from './utils/sound'
 import { toISO, toHM } from './utils/dates'
+import { loadLists, validateListName, LISTS_KEY, PROTECTED_LIST, LIST_NAME_MAX } from './utils/lists'
 
 const STORAGE_KEY = 'todo-tasks'
 const THEME_KEY = 'todo-theme'
@@ -27,14 +28,14 @@ const VIEW_TITLES = {
   pending: 'Pending',
   completed: 'Completed',
   calendar: 'Calendar',
-  Starred: 'Starred',
+  Starred: 'Starred'
 }
-
-const CATEGORIES = ['all', 'Work', 'Personal', 'Study']
 
 function App() {
   const [tasks, setTasks] = useState(() => loadTasks(STORAGE_KEY))
-
+  const [lists, setLists] = useState(() => loadLists())
+  const [newListName, setNewListName] = useState('')
+  const [listError, setListError] = useState('')
   const [search, setSearch] = useState('')
   const [view, setView] = useState('all') // all | pending | completed | calendar
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -111,6 +112,10 @@ function App() {
     syncTasks(subscription, tasks).catch(err => console.error('Could not sync tasks', err))
   }, [subscription, tasks])
 
+  useEffect(() => {
+    localStorage.setItem(LISTS_KEY, JSON.stringify(lists))
+  }, [lists])
+
   const handleGoogleSignIn = useCallback((user) => setGoogleUser(user), [])
 
   const signOutGoogle = () => {
@@ -131,7 +136,32 @@ function App() {
     setTasks(prev => prev.filter(t => t.id !== id))
 
   const toggleStar = (id) =>
-  setTasks(prev => prev.map(t => (t.id === id ? { ...t, starred: !t.starred } : t)))
+    setTasks(prev => prev.map(t => (t.id === id ? { ...t, starred: !t.starred } : t)))
+
+  const addList = (e) => {
+    e.preventDefault()
+    const error = validateListName(newListName, lists)
+    if (error) {
+      setListError(error)
+      return
+    }
+    setLists(prev => [...prev, newListName.trim()])
+    setNewListName('')
+    setListError('')
+  }
+
+  const deleteList = (name) => {
+    if (name === PROTECTED_LIST) return
+    const count = tasks.filter(t => t.category === name).length
+    const message = count
+      ? `Delete "${name}"? Its ${count} task(s) will move to ${PROTECTED_LIST}.`
+      : `Delete "${name}"?`
+    if (!window.confirm(message)) return
+
+    setLists(prev => prev.filter(n => n !== name))
+    setTasks(prev => prev.map(t => (t.category === name ? { ...t, category: PROTECTED_LIST } : t)))
+    if (categoryFilter === name) setCategoryFilter('all')
+  }
 
   const snoozeTask = (id, ms) => updateTask(id, { snoozedUntil: Date.now() + ms })
   const completeTask = (id) => updateTask(id, { completed: true, snoozedUntil: null })
@@ -205,6 +235,7 @@ function App() {
       onUpdate={updateTask}
       onDelete={deleteTask}
       onToggleStar={toggleStar}
+      lists={lists}
     />
   )
 
@@ -334,20 +365,45 @@ function App() {
               </button>
             ))}
           </nav>
-
-          <div className="sidebar-heading">Categories</div>
-          <nav className="nav" aria-label="Filter by category">
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat}
-                className={`nav-item ${categoryFilter === cat ? 'active' : ''}`}
-                onClick={() => selectCategory(cat)}
-              >
-                <span className="nav-icon">#</span>
-                <span className="nav-label">{cat === 'all' ? 'All categories' : cat}</span>
-              </button>
+          <div className="sidebar-heading">Lists</div>
+          <nav className="nav" aria-label="Filter by list">
+            {['all', ...lists].map(list => (
+              <div key={list} className="list-row">
+                <button
+                  className={`nav-item ${categoryFilter === list ? 'active' : ''}`}
+                  onClick={() => selectCategory(list)}
+                >
+                  <span className="nav-icon">#</span>
+                  <span className="nav-label">{list === 'all' ? 'All lists' : list}</span>
+                </button>
+                {list !== 'all' && list !== PROTECTED_LIST && (
+                  <button
+                    className="list-delete"
+                    aria-label={`Delete list ${list}`}
+                    title="Delete list"
+                    onClick={() => deleteList(list)}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
             ))}
           </nav>
+
+          <form className="new-list-form" onSubmit={addList}>
+            <input
+              value={newListName}
+              onChange={(e) => {
+                setNewListName(e.target.value)
+                setListError('')
+              }}
+              placeholder="New list name"
+              aria-label="New list name"
+              maxLength={LIST_NAME_MAX}
+            />
+            <button type="submit">Add</button>
+            {listError && <p className="error" role="alert">{listError}</p>}
+          </form>
 
           <div className="sidebar-heading">Settings</div>
           <div className="sidebar-settings">
@@ -376,6 +432,7 @@ function App() {
               <TaskForm
                 onAdd={addTask}
                 existingTitles={tasks.map(t => t.title)}
+                lists={lists}
               />
             </div>
 
