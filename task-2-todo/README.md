@@ -4,7 +4,7 @@ A clean, responsive To-Do List app built with **React** and **Vite** (CodSoft Fr
 
 🔗 **Live Demo:** [https://codsoft-tasks-six.vercel.app](https://codsoft-tasks-six.vercel.app)
 
-![To-Do List app screenshot](docs/screenshot.png)
+![To-Do List app screenshot](docs/My%20To-Do%20List.png)
 
 ## Features
 
