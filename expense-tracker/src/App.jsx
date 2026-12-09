@@ -66,30 +66,50 @@ export default function App() {
     );
   }
 
-  return (
+   return (
     <div className="app">
       <header className="app-header">
-        <h1>Smart Expense Tracker</h1>
-        {user && (
-          <div className="user-menu">
-            <button className="user-chip" onClick={() => setMenuOpen((o) => !o)}>
-              <Avatar user={user} size={40} />
-            </button>
-            {menuOpen && (
-              <div className="dropdown">
-                <div className="dropdown-head">
-                  <Avatar user={user} size={44} />
-                  <div>
-                    <strong>{user.name}</strong>
-                    <small>{user.email}</small>
-                  </div>
-                </div>
-                <button onClick={() => openProfile(true)}>Update profile</button>
-                <button onClick={() => openProfile(false)}>My profile</button>
-                <button onClick={signOut}>Log out</button>
-              </div>
-            )}
+        <div className="brand">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <rect x="4" y="12" width="36" height="26" rx="6" fill="#0f766e" />
+            <rect x="26" y="21" width="14" height="10" rx="3" fill="#5eead4" />
+            <circle cx="31" cy="26" r="2" fill="#fff" />
+            <rect x="8" y="6" width="22" height="10" rx="3" fill="#fbbf24" />
+          </svg>
+          <div>
+            <strong>Expense</strong>
           </div>
+        </div>
+
+        {user && (
+          <>
+            <nav className="header-nav">
+              <button className={`nav-tab ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')}>
+                Home
+              </button>
+            </nav>
+
+            <div className="user-menu">
+              <button className="user-chip" onClick={() => setMenuOpen((o) => !o)}>
+                <Avatar user={user} size={40} />
+                <span className="chev">▾</span>
+              </button>
+              {menuOpen && (
+                <div className="dropdown">
+                  <div className="dropdown-head">
+                    <Avatar user={user} size={44} />
+                    <div>
+                      <strong>{user.name}</strong>
+                      <small>{user.email}</small>
+                    </div>
+                  </div>
+                  <button onClick={() => openProfile(true)}>Update profile</button>
+                  <button onClick={() => openProfile(false)}>My profile</button>
+                  <button onClick={signOut}>Log out</button>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </header>
       <main>{content}</main>
