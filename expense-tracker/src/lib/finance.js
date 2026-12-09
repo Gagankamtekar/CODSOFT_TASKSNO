@@ -1,6 +1,9 @@
 import { formatCurrency } from '../utils/format';
 
-export const EXPENSE_CATEGORIES = ['Food', 'Shopping', 'Travel', 'Rent', 'Electricity', 'Other'];
+export const SUGGESTED_CATEGORIES = [
+  'Food', 'Shopping', 'Travel', 'Rent', 'Electricity', 'Groceries', 'Dining Out',
+  'Entertainment', 'Health', 'Transport', 'Subscriptions', 'Fuel / Gas', 'Miscellaneous',
+];
 export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Other'];
 export const PERIODS = { daily: 'Daily', monthly: 'Monthly', yearly: 'Yearly' };
 
@@ -26,10 +29,13 @@ export function summarize(plan, transactions) {
   const expenses = sum(expenseTxns);
   const balance = income - expenses;
   const saved = Math.max(balance, 0);
-  const byCategory = Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c, 0]));
+
+  // Start with every planned category at 0, then add actual spending.
+  const byCategory = Object.fromEntries(Object.keys(plan.categories).map((c) => [c, 0]));
   expenseTxns.forEach((t) => {
     byCategory[t.category] = (byCategory[t.category] || 0) + Number(t.amount);
   });
+
   return {
     inPeriod,
     income,
