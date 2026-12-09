@@ -93,36 +93,54 @@ legend { padding: 0 6px; font-weight: 600; color: #1f2233; }
 .good { color: #059669; }
 .danger { color: #dc2626; }
 
-/* ---------- Period picker ---------- */
-.picker { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 8px; }
-.picker-head { text-align: center; }
-.picker-head h2 { font-size: 2rem; color: var(--navy); }
-.accent { color: var(--teal-light); }
-
-.period-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; }
+/* ---------- Period cards (inside setup form) ---------- */
+.period-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .period-card {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 26px 16px 22px; background: #fff; color: var(--navy);
+  padding: 22px 16px 18px; background: #fff; color: var(--navy);
   border: 2px solid #e5e7eb; border-radius: 16px; cursor: pointer; font: inherit;
   box-shadow: 0 4px 14px rgba(15,118,110,.06); transition: border-color .15s, box-shadow .15s;
 }
 .period-card:hover { border-color: #99f6e4; }
 .period-card.active { border-color: #10b981; background: #f0fdf9; box-shadow: 0 6px 18px rgba(16,185,129,.18); }
-.period-card strong { font-size: 1.2rem; }
+.period-card strong { font-size: 1.1rem; }
 .pick-pill {
-  margin-top: 8px; padding: 8px 18px; border: 1px solid #c7d2fe; border-radius: 999px;
-  color: var(--navy); font-weight: 600; font-size: .9rem;
+  margin-top: 6px; padding: 6px 16px; border: 1px solid #c7d2fe; border-radius: 999px;
+  color: var(--navy); font-weight: 600; font-size: .85rem;
 }
 .pick-pill.on { background: #10b981; border-color: #10b981; color: #fff; }
 
-.continue-row { width: 100%; display: flex; justify-content: center; }
-.continue-row .btn { min-width: 220px; }
-
-.tip {
-  width: 100%; display: flex; flex-direction: column; gap: 2px;
-  padding: 16px 20px; background: #d9f7ef; border-radius: 14px; color: var(--navy);
+/* ---------- Category chips and amounts ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 999px;
+  background: #fff; color: #1f2233; font: inherit; font-size: .85rem; cursor: pointer;
 }
-.tip strong { color: var(--teal-light); }
+.chip:hover:not(:disabled) { border-color: var(--teal-light); color: var(--teal); }
+.chip:disabled { opacity: .4; cursor: default; }
+.amount-cell { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: #374151; }
+.cat-head { display: flex; justify-content: space-between; align-items: center; }
+.x { background: none; border: 0; color: #9ca3af; cursor: pointer; font-size: .9rem; }
+.x:hover { color: #dc2626; }
+.rupee {
+  display: flex; align-items: center; gap: 6px; padding-left: 10px;
+  border: 1px solid #d1d5db; border-radius: 8px; background: #fff;
+}
+.rupee:focus-within { border-color: var(--teal-light); box-shadow: 0 0 0 3px #ccfbf1; }
+.rupee input { border: 0; box-shadow: none; padding-left: 0; }
+.custom-row { display: flex; gap: 8px; align-items: center; }
+.custom-row input { max-width: 260px; }
+
+/* ---------- Amount inputs: hide increase/decrease arrows ---------- */
+.rupee input[type="number"]::-webkit-outer-spin-button,
+.rupee input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.rupee input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 
 /* ---------- Dashboard ---------- */
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
