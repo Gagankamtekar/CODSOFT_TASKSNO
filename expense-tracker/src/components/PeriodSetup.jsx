@@ -2,10 +2,34 @@ import { useState } from 'react';
 import { EXPENSE_CATEGORIES, PERIODS, periodRange } from '../lib/finance';
 import { formatCurrency } from '../utils/format';
 
+const OPTIONS = [
+  { key: 'daily', title: 'Daily', hint: "Track today's expenses", badge: 'clock' },
+  { key: 'monthly', title: 'Monthly', hint: 'Track this calendar month', badge: 'clock' },
+  { key: 'yearly', title: 'Yearly', hint: 'Track this calendar year', badge: 'chart' },
+];
+
 const HINTS = { daily: 'Today only', monthly: 'This calendar month', yearly: 'This calendar year' };
 const blankPayment = () => ({ name: '', category: 'Bills', amount: '', dueDate: '' });
 
+function PeriodIcon({ badge }) {
+  return (
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <rect x="10" y="14" width="46" height="46" rx="8" fill="#ecfdf8" stroke="#0f766e" strokeWidth="3" />
+      <rect x="10" y="14" width="46" height="12" rx="6" fill="#0f766e" />
+      <rect x="20" y="8" width="4" height="12" rx="2" fill="#0f766e" />
+      <rect x="42" y="8" width="4" height="12" rx="2" fill="#0f766e" />
+      <circle cx="52" cy="52" r="11" fill="#1e3a5f" />
+      {badge === 'clock' ? (
+        <path d="M52 46v6l4 3" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      ) : (
+        <path d="M48 56v-4M52 56v-8M56 56v-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
 export default function PeriodSetup({ onSave }) {
+  const [picked, setPicked] = useState('daily');
   const [period, setPeriod] = useState(null);
   const [form, setForm] = useState({ income: '', budget: '', savingsGoal: '', reminderDays: '3' });
   const [planned, setPlanned] = useState(Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c, ''])));
@@ -14,16 +38,35 @@ export default function PeriodSetup({ onSave }) {
 
   if (!period) {
     return (
-      <section className="card center">
-        <h2>How do you want to track expenses?</h2>
-        <p className="muted">Your dashboard is built around the period you choose.</p>
-        <div className="period-picker">
-          {Object.entries(PERIODS).map(([key, label]) => (
-            <button key={key} className="period-option" onClick={() => setPeriod(key)}>
-              <strong>{label}</strong>
-              <span>{HINTS[key]}</span>
-            </button>
-          ))}
+      <section className="picker">
+        <div className="picker-head">
+          <h2>How do you want to <span className="accent">track expenses?</span></h2>
+          <p className="muted">Your dashboard is built around the period you choose.</p>
+        </div>
+
+        <div className="period-cards">
+          {OPTIONS.map((o) => {
+            const active = picked === o.key;
+            return (
+              <button key={o.key} className={`period-card ${active ? 'active' : ''}`} onClick={() => setPicked(o.key)}>
+                <PeriodIcon badge={o.badge} />
+                <strong>{o.title}</strong>
+                <span className="muted">{o.hint}</span>
+                <span className={`pick-pill ${active ? 'on' : ''}`}>
+                  {active ? '✓ Selected' : 'Choose Period'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="continue-row">
+          <button className="btn primary" onClick={() => setPeriod(picked)}>Continue</button>
+        </div>
+
+        <div className="tip">
+          <strong>Smart Tip!</strong>
+          <span>You can change your tracking period later from the Change period button.</span>
         </div>
       </section>
     );
@@ -60,6 +103,7 @@ export default function PeriodSetup({ onSave }) {
   return (
     <form className="card stack" onSubmit={submit}>
       <h2>Set up your {PERIODS[period].toLowerCase()} plan</h2>
+      <p className="muted">{HINTS[period]}</p>
 
       <div className="grid-3">
         <label>Expected income<input type="number" min="0" value={form.income} onChange={(e) => setForm({ ...form, income: e.target.value })} /></label>
