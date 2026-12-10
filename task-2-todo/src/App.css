@@ -512,6 +512,62 @@ h1, h2 { margin: 0; }
   font-size: 0.9rem;
 }
 
+/* ============ AUTH FORM (Sign in / Create account) ============ */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--hover);
+}
+
+.auth-tabs button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 12px;
+}
+
+.auth-tabs button.active,
+.auth-tabs button.active:hover {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.auth-form input {
+  width: 100%;
+}
+
+.auth-form .error {
+  margin: 0;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.auth-submit:hover {
+  background: var(--primary-dark);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ============ LAYOUT ============ */
 .app {
   min-height: 100vh;
