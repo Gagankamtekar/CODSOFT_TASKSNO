@@ -9,12 +9,15 @@ import SoundSettings from './components/SoundSettings'
 import HeaderMenu from './components/HeaderMenu'
 import HelpModal from './components/HelpModal'
 import AccountPanel from './components/AccountPanel'
+import AuthForm from './components/AuthForm'
 import { loadTasks } from './utils/storage'
 import { getReminders } from './utils/reminders'
 import { getCurrentSubscription, syncTasks } from './utils/push'
 import { playChime } from './utils/sound'
 import { toISO, toHM } from './utils/dates'
 import { loadLists, validateListName, LISTS_KEY, PROTECTED_LIST, LIST_NAME_MAX } from './utils/lists'
+
+const API = import.meta.env.VITE_API_URL ?? ''
 
 const STORAGE_KEY = 'todo-tasks'
 const THEME_KEY = 'todo-theme'
@@ -25,10 +28,10 @@ const GOOGLE_USER_KEY = 'todo-google-user'
 
 const VIEW_TITLES = {
   all: 'All tasks',
+  starred: 'Starred',
   pending: 'Pending',
   completed: 'Completed',
   calendar: 'Calendar',
-  Starred: 'Starred'
 }
 
 function App() {
@@ -37,11 +40,12 @@ function App() {
   const [newListName, setNewListName] = useState('')
   const [listError, setListError] = useState('')
   const [search, setSearch] = useState('')
-  const [view, setView] = useState('all') // all | pending | completed | calendar
+  const [view, setView] = useState('all') // all | starred | pending | completed | calendar
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [completedOpen, setCompletedOpen] = useState(true)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
 
   // Account details saved in this browser
   const [userName, setUserName] = useState(() => localStorage.getItem(USER_NAME_KEY) ?? '')
@@ -55,6 +59,9 @@ function App() {
       return null
     }
   })
+
+  // Email/password account from the server session (null when signed out)
+  const [authUser, setAuthUser] = useState(null)
 
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark')
 
@@ -96,6 +103,16 @@ function App() {
     else localStorage.removeItem(GOOGLE_USER_KEY)
   }, [googleUser])
 
+  // Check whether an email session cookie already exists
+  useEffect(() => {
+    fetch(`${API}/api/auth/me`, { credentials: 'include' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data?.user) setAuthUser(data.user)
+      })
+      .catch(() => {})
+  }, [])
+
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30 * 1000)
     return () => clearInterval(id)
@@ -122,6 +139,20 @@ function App() {
     window.google?.accounts?.id?.disableAutoSelect()
     setGoogleUser(null)
   }
+
+  const signOutEmail = async () => {
+    await fetch(`${API}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
+    setAuthUser(null)
+  }
+
+  // Signs out whichever account is active
+  const handleSignOut = () => {
+    if (googleUser) signOutGoogle()
+    if (authUser) signOutEmail()
+  }
+
+  // Called after the profile form saves a new name
+  const handleProfileSaved = (user) => setAuthUser(user)
 
   const addTask = (newTask) =>
     setTasks(prev => [{ id: crypto.randomUUID(), completed: false, snoozedUntil: null, starred: false, ...newTask }, ...prev])
@@ -200,7 +231,7 @@ function App() {
   const matches = (t) =>
     t.title.toLowerCase().includes(search.toLowerCase()) &&
     (categoryFilter === 'all' || t.category === categoryFilter) &&
-    (view !== 'Starred' || t.starred)
+    (view !== 'starred' || t.starred)
 
   const pendingAll = tasks.filter(t => !t.completed)
   const completedAll = tasks.filter(t => t.completed)
@@ -247,10 +278,11 @@ function App() {
     { key: 'calendar', label: 'Calendar', icon: '▦', count: null },
   ]
 
-  // Google details take priority, then the locally saved ones
-  const displayName = googleUser?.name || userName.trim() || 'Your name'
-  const displayEmail = googleUser?.email || userEmail.trim() || 'No email added'
-  const nameForInitial = googleUser?.name || userName.trim()
+  // Signed-in account: Google takes priority over email, then local details
+  const signedInUser = googleUser || authUser
+  const displayName = signedInUser?.name || userName.trim() || 'Your name'
+  const displayEmail = signedInUser?.email || userEmail.trim() || 'No email added'
+  const nameForInitial = signedInUser?.name || userName.trim()
   const initial = nameForInitial ? nameForInitial[0].toUpperCase() : 'U'
 
   const renderAvatar = (sizeClass = '') =>
@@ -328,8 +360,14 @@ function App() {
               <AccountPanel
                 onClose={close}
                 googleUser={googleUser}
+                authUser={authUser}
                 onGoogleSignIn={handleGoogleSignIn}
-                onSignOut={signOutGoogle}
+                onOpenAuth={() => {
+                  close()
+                  setAuthOpen(true)
+                }}
+                onSignOut={handleSignOut}
+                onUpdateProfile={handleProfileSaved}
                 displayName={displayName}
                 displayEmail={displayEmail}
                 avatar={renderAvatar('acct-avatar')}
@@ -345,6 +383,34 @@ function App() {
       </header>
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      {authOpen && (
+        <div className="modal-overlay" onClick={() => setAuthOpen(false)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sign in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h2>Sign in</h2>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Close sign in"
+                onClick={() => setAuthOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <AuthForm
+              onSignedIn={(user) => setAuthUser(user)}
+              onClose={() => setAuthOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="shell">
         <aside className="sidebar">
