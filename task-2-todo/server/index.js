@@ -3,10 +3,18 @@ import cors from 'cors'
 import webpush from 'web-push'
 import fs from 'node:fs'
 import { getReminders } from '../src/utils/reminders.js'
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import cookieParser from 'cookie-parser'
+import { registerAuth } from './auth.js'
 
 const PORT = process.env.PORT || 4000
 const DATA_FILE = new URL('./data.json', import.meta.url)
 const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT = 'mailto:you@example.com' } = process.env
+
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+const JWT_SECRET = process.env.JWT_SECRET
+
 
 if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
   console.error('Missing VAPID keys. Run: npx web-push generate-vapid-keys, then copy them into server/.env')
@@ -21,9 +29,13 @@ const EVENING_HOUR = 18   // due-tomorrow alerts
 // Simple JSON file storage. Fine for a learning project, use a real database later.
 function load() {
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))
+    return {
+      subscriptions: parsed.subscriptions ?? {},
+      users: parsed.users ?? {},
+    }
   } catch {
-    return { subscriptions: {} }
+    return { subscriptions: {}, users: {} }
   }
 }
 function save() {
@@ -57,8 +69,13 @@ function messageFor(task, kind) {
 }
 
 const app = express()
-app.use(cors())
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+}))
 app.use(express.json({ limit: '200kb' }))
+
+registerAuth(app, () => db, save)
 
 app.get('/api/push/public-key', (req, res) => {
   res.json({ key: VAPID_PUBLIC_KEY })
@@ -138,6 +155,63 @@ async function checkReminders() {
   }
   save()
 }
+
+const COOKIE_OPTS = { httpOnly: true, secure: true, sameSite: 'none', maxAge: 7 * 24 * 3600 * 1000 }
+
+function issueSession(res, user) {
+  const token = jwt.sign({ sub: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' })
+  res.cookie('session', token, COOKIE_OPTS)
+}
+
+app.post('/api/auth/signup', async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase()
+  const password = String(req.body?.password ?? '')
+  const name = String(req.body?.name ?? '').trim().slice(0, 40)
+
+  if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Valid email dya.' })
+  if (password.length < 8) return res.status(400).json({ error: 'Password kimaan 8 characters cha asava.' })
+  if (db.users[email]) return res.status(409).json({ error: 'Ha email aadhich registered aahe.' })
+
+  const user = {
+    id: crypto.randomUUID(),
+    email,
+    name: name || email.split('@')[0],
+    passwordHash: await bcrypt.hash(password, 10),
+  }
+  db.users[email] = user
+  save()
+  issueSession(res, user)
+  res.json({ user: { name: user.name, email: user.email } })
+})
+
+app.post('/api/auth/login', async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase()
+  const password = String(req.body?.password ?? '')
+  const user = db.users[email]
+
+  // Same message for wrong email or wrong password, so attackers can't tell which
+  const ok = user && (await bcrypt.compare(password, user.passwordHash))
+  if (!ok) return res.status(401).json({ error: 'The email or password is incorrect.' })
+
+  issueSession(res, user)
+  res.json({ user: { name: user.name, email: user.email } })
+})
+
+app.get('/api/auth/me', (req, res) => {
+  try {
+    const payload = jwt.verify(req.cookies.session, JWT_SECRET)
+    const user = db.users[payload.email]
+    if (!user) throw new Error('gone')
+    res.json({ user: { name: user.name, email: user.email } })
+  } catch {
+    res.status(401).json({ user: null })
+  }
+})
+
+app.post('/api/auth/logout', (req, res) => {
+  res.clearCookie('session', COOKIE_OPTS)
+  res.json({ ok: true })
+})
 
 setInterval(() => {
   checkReminders().catch(err => console.error('Reminder check failed', err))
