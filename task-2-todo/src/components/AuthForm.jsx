@@ -69,12 +69,12 @@ export default function AuthForm({ onSignedIn, onClose }) {
         <input placeholder="Name" value={form.name} onChange={update('name')} maxLength={40} />
       )}
       <input type="email" placeholder="Email" value={form.email} onChange={update('email')} required />
-      <input type="password" placeholder="Password (kimaan 8)" value={form.password} onChange={update('password')} />
+      <input type="password" placeholder="Password (require 8)" value={form.password} onChange={update('password')} />
 
       {error && <p className="error" role="alert">{error}</p>}
 
       <button type="submit" className="auth-submit" disabled={busy}>
-        {busy ? 'Thamba...' : mode === 'signup' ? 'Create account' : 'Sign in'}
+        {busy ? 'Wait...' : mode === 'signup' ? 'Create account' : 'Sign in'}
       </button>
     </form>
   )
