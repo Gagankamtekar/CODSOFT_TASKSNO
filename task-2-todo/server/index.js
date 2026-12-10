@@ -170,7 +170,7 @@ app.post('/api/auth/signup', async (req, res) => {
 
   if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Valid email dya.' })
   if (password.length < 8) return res.status(400).json({ error: 'Password require 8 characters cha asava.' })
-  if (db.users[email]) return res.status(409).json({ error: 'Ha email aadhich registered aahe.' })
+  if (db.users[email]) return res.status(409).json({ error: 'This email is already registered.' })
 
   const user = {
     id: crypto.randomUUID(),

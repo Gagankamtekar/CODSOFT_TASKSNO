@@ -51,7 +51,7 @@ export function registerAuth(app, getDb, save) {
         return res.status(400).json({ error: 'Password require 8 characters cha asava.' })
       }
       if (db.users[email]) {
-        return res.status(409).json({ error: 'Ha email aadhich registered aahe.' })
+        return res.status(409).json({ error: 'This email is already registered.' })
       }
 
       const user = {
