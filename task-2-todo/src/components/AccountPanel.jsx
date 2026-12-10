@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ProfileForm from './ProfileForm'
 
 // Google OAuth Web client ID, set in the project's .env file
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
@@ -69,8 +70,11 @@ function GoogleSignIn({ onSignedIn }) {
 export default function AccountPanel({
   onClose,
   googleUser,
+  authUser,
   onGoogleSignIn,
+  onOpenAuth,
   onSignOut,
+  onUpdateProfile,
   displayName,
   displayEmail,
   avatar,
@@ -82,15 +86,21 @@ export default function AccountPanel({
 }) {
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState(false)
-  const signedIn = Boolean(googleUser)
+
+  const signedIn = Boolean(googleUser || authUser)
+  const isEmailUser = Boolean(authUser) && !googleUser
+  // Local name/email fields are only for people who are not signed in
+  const canEditLocal = !signedIn
 
   const openGoogleAccount = () => {
     window.open('https://myaccount.google.com/', '_blank', 'noopener,noreferrer')
   }
 
-  // Signed in: pencil opens Google's account page. Signed out: pencil toggles local edit.
+  // Google user: pencil opens Google's account page.
+  // Email user: pencil opens the profile edit form.
+  // Signed out: pencil toggles the local edit form.
   const onEditClick = () => {
-    if (signedIn) openGoogleAccount()
+    if (googleUser) openGoogleAccount()
     else setEditing(e => !e)
   }
 
@@ -111,6 +121,7 @@ export default function AccountPanel({
               className="acct-edit-badge"
               aria-label="Edit account"
               onClick={onEditClick}
+              title="Edit"
             >
               ✎
             </button>
@@ -141,7 +152,18 @@ export default function AccountPanel({
         )}
       </div>
 
-      {!signedIn && editing && (
+      {isEmailUser && editing && (
+        <ProfileForm
+          user={authUser}
+          onSaved={(user) => {
+            onUpdateProfile(user)
+            setEditing(false)
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      )}
+
+      {canEditLocal && editing && (
         <div className="acct-edit">
           <label className="acct-label" htmlFor="acct-name">Name</label>
           <input
@@ -188,19 +210,40 @@ export default function AccountPanel({
               Sign out
             </button>
           </>
-        ) : GOOGLE_CLIENT_ID ? (
-          <div className="acct-signin">
-            <GoogleSignIn onSignedIn={onGoogleSignIn} />
-          </div>
-        ) : null}
+        ) : (
+          <>
+            {GOOGLE_CLIENT_ID ? (
+              <div className="acct-signin">
+                <GoogleSignIn onSignedIn={onGoogleSignIn} />
+              </div>
+            ) : (
+              <p className="acct-hint">
+                Google sign-in setup nahi. .env madhe VITE_GOOGLE_CLIENT_ID theva.
+              </p>
+            )}
+            <div className="acct-divider" />
+            <button type="button" className="acct-row-btn" onClick={onOpenAuth}>
+              <span className="acct-row-icon">✉</span>
+              Sign in with email
+            </button>
+          </>
+        )}
       </div>
 
-      {signedIn ? (
+      {googleUser && (
         <button type="button" className="acct-manage" onClick={openGoogleAccount}>
           <span className="g-logo">G</span>
           Manage your Google Account
         </button>
-      ) : (
+      )}
+
+      {isEmailUser && (
+        <button type="button" className="acct-manage" onClick={() => setEditing(e => !e)}>
+          Edit profile
+        </button>
+      )}
+
+      {!signedIn && (
         <button type="button" className="acct-manage" onClick={() => setEditing(e => !e)}>
           Manage your Account
         </button>
