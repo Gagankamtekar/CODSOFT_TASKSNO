@@ -48,7 +48,7 @@ export function registerAuth(app, getDb, save) {
         return res.status(400).json({ error: 'Valid email dya.' })
       }
       if (password.length < 8) {
-        return res.status(400).json({ error: 'Password kimaan 8 characters cha asava.' })
+        return res.status(400).json({ error: 'Password require 8 characters cha asava.' })
       }
       if (db.users[email]) {
         return res.status(409).json({ error: 'Ha email aadhich registered aahe.' })

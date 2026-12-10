@@ -169,7 +169,7 @@ app.post('/api/auth/signup', async (req, res) => {
   const name = String(req.body?.name ?? '').trim().slice(0, 40)
 
   if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Valid email dya.' })
-  if (password.length < 8) return res.status(400).json({ error: 'Password kimaan 8 characters cha asava.' })
+  if (password.length < 8) return res.status(400).json({ error: 'Password require 8 characters cha asava.' })
   if (db.users[email]) return res.status(409).json({ error: 'Ha email aadhich registered aahe.' })
 
   const user = {
