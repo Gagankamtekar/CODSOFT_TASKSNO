@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const API = import.meta.env.VITE_API_URL ?? ''
-const SERVER_DOWN = 'The server is not running. Please run "npm run dev" inside the server/ folder.'
+const SERVER_DOWN = 'The server is not running.'
 
 export default function AuthForm({ onSignedIn, onClose }) {
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
