@@ -173,11 +173,70 @@ legend { padding: 0 6px; font-weight: 600; color: #1f2233; }
 .member { background: #ccfbf1; padding: 10px 14px; border-radius: 10px; font-size: .9rem; }
 .photo-edit { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
+/* ---------- Per-category Paid / Unpaid toggle ---------- */
+.cat-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex; border: 1px solid #d1d5db; border-radius: 999px; overflow: hidden;
+}
+.seg button {
+  background: #fff; border: 0; padding: 6px 12px; font: inherit; font-size: .85rem;
+  color: #374151; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid #d1d5db; }
+.seg button:hover { background: #f0fdfa; }
+.seg button.on { background: var(--teal); color: #fff; }
+
+.seg-small button {
+  padding: 3px 10px;
+  font-size: 0.78rem;
+}
+
+/* ---------- Paid / Unpaid / Left after bills boxes ---------- */
+.split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.split-box {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px;
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px;
+}
+.split-box.paid { border-left: 4px solid #059669; }
+.split-box.unpaid { border-left: 4px solid #b45309; }
+.split-box strong { font-size: 1.1rem; }
+
+/* ---------- Category sections ---------- */
+.cat-block {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 0; border-bottom: 1px solid #f0f0f5;
+}
+.unpaid-list { margin-top: 4px; }
+
+/* ---------- Scrollable tables ---------- */
+.table-scroll { overflow-x: auto; width: 100%; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 800px) {
   .two-col, .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .payment-row { grid-template-columns: 1fr; }
   .period-cards { grid-template-columns: 1fr; }
   .header-nav { margin-left: 12px; }
+}
+
+@media (max-width: 480px) {
+  .stats { gap: 8px; }
+  .stat strong { font-size: 1rem; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .form-actions { justify-content: stretch; }
+  .form-actions .btn { flex: 1 1 auto; }
+  .app-header { flex-wrap: wrap; gap: 8px; }
+  .header-nav { order: 3; width: 100%; margin: 0; justify-content: center; }
+  .split { grid-template-columns: 1fr; }
+  .btn { min-height: 40px; }
+  input, select { font-size: 16px; }
 }
