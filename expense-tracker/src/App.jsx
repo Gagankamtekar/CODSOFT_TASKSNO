@@ -26,6 +26,7 @@ export default function App() {
     setData(loadUserData(u.id));
     setView('home');
   };
+
   const signOut = () => {
     logout();
     setUser(null);
@@ -33,14 +34,25 @@ export default function App() {
     setView('home');
     setMenuOpen(false);
   };
+
   const openProfile = (edit = false) => {
     setStartEdit(edit);
     setView('profile');
     setMenuOpen(false);
   };
+
+  // Starting a new plan clears the old plan AND its transactions,
+  // so the new dashboard starts empty.
   const newPlan = () => {
-    setData({ ...data, plan: null });
+    if (
+      data?.plan &&
+      !window.confirm('Start a new plan? This clears your current plan and all its transactions.')
+    ) {
+      return;
+    }
+    setData({ plan: null, transactions: [] });
     setView('home');
+    setMenuOpen(false);
   };
 
   let content;
@@ -48,13 +60,20 @@ export default function App() {
     content = <AuthScreen onAuth={signIn} />;
   } else if (view === 'profile') {
     content = (
-      <Profile user={user} data={data} onUserChange={setUser} onBack={() => setView('home')} startEditing={startEdit} />
+      <Profile
+        user={user}
+        data={data}
+        onUserChange={setUser}
+        onBack={() => setView('home')}
+        startEditing={startEdit}
+      />
     );
   } else if (!hasPlan) {
     content = (
       <PeriodSetup
         onSave={(plan) => {
-          setData({ ...data, plan });
+          // Brand-new plan: start with no transactions
+          setData({ plan, transactions: [] });
           setView('dashboard');
         }}
       />
