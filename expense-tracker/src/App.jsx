@@ -5,14 +5,17 @@ import Dashboard from './components/Dashboard';
 import Profile from './components/Profile';
 import Avatar from './components/Avatar';
 import { currentUser, loadUserData, logout, saveUserData } from './lib/auth';
+import { PERIODS } from './lib/finance';
+import { formatDate } from './utils/format';
 import './App.css';
 
 export default function App() {
   const [user, setUser] = useState(() => currentUser());
   const [data, setData] = useState(() => (user ? loadUserData(user.id) : null));
-  const [view, setView] = useState('home');
+  const [view, setView] = useState('home'); // 'home' | 'dashboard' | 'profile'
   const [startEdit, setStartEdit] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const hasPlan = !!data?.plan;
 
   useEffect(() => {
     if (user && data) saveUserData(user.id, data);
@@ -23,7 +26,6 @@ export default function App() {
     setData(loadUserData(u.id));
     setView('home');
   };
-
   const signOut = () => {
     logout();
     setUser(null);
@@ -31,11 +33,14 @@ export default function App() {
     setView('home');
     setMenuOpen(false);
   };
-
   const openProfile = (edit = false) => {
     setStartEdit(edit);
     setView('profile');
     setMenuOpen(false);
+  };
+  const newPlan = () => {
+    setData({ ...data, plan: null });
+    setView('home');
   };
 
   let content;
@@ -43,42 +48,52 @@ export default function App() {
     content = <AuthScreen onAuth={signIn} />;
   } else if (view === 'profile') {
     content = (
-      <Profile
-        user={user}
-        data={data}
-        onUserChange={setUser}
-        onBack={() => setView('home')}
-        startEditing={startEdit}
+      <Profile user={user} data={data} onUserChange={setUser} onBack={() => setView('home')} startEditing={startEdit} />
+    );
+  } else if (!hasPlan) {
+    content = (
+      <PeriodSetup
+        onSave={(plan) => {
+          setData({ ...data, plan });
+          setView('dashboard');
+        }}
       />
     );
-  } else if (!data.plan) {
-    content = <PeriodSetup onSave={(plan) => setData({ ...data, plan })} />;
-  } else {
+  } else if (view === 'dashboard') {
     content = (
       <Dashboard
         user={user}
         data={data}
         onUpdate={setData}
-        onNewPeriod={() => setData({ ...data, plan: null })}
+        onNewPeriod={newPlan}
         onLogout={signOut}
         onProfile={() => openProfile(false)}
       />
     );
+  } else {
+    content = (
+      <section className="card stack center home-card">
+        <h2>Your {PERIODS[data.plan.period].toLowerCase()} plan is active</h2>
+        <p className="muted">{formatDate(data.plan.start)} – {formatDate(data.plan.end)}</p>
+        <div className="form-actions center-actions">
+          <button className="btn primary" onClick={() => setView('dashboard')}>Open Dashboard</button>
+          <button className="btn" onClick={newPlan}>Create new plan</button>
+        </div>
+      </section>
+    );
   }
 
-   return (
+  return (
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true">
             <rect x="4" y="12" width="36" height="26" rx="6" fill="#0f766e" />
             <rect x="26" y="21" width="14" height="10" rx="3" fill="#5eead4" />
             <circle cx="31" cy="26" r="2" fill="#fff" />
             <rect x="8" y="6" width="22" height="10" rx="3" fill="#fbbf24" />
           </svg>
-          <div>
-            <strong>Expense</strong>
-          </div>
+          <strong>Expense</strong>
         </div>
 
         {user && (
@@ -86,6 +101,14 @@ export default function App() {
             <nav className="header-nav">
               <button className={`nav-tab ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')}>
                 Home
+              </button>
+              <button
+                className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}
+                disabled={!hasPlan}
+                title={hasPlan ? '' : 'Create a plan on Home first'}
+                onClick={() => setView('dashboard')}
+              >
+                Dashboard
               </button>
             </nav>
 
