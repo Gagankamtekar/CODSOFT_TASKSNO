@@ -240,3 +240,12 @@ legend { padding: 0 6px; font-weight: 600; color: #1f2233; }
   .btn { min-height: 40px; }
   input, select { font-size: 16px; }
 }
+
+/* Add layout and responsive styles for the transaction form */
+.transaction-form { display: flex; flex-direction: column; gap: 14px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.span-2 { grid-column: 1 / -1; }
+
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
