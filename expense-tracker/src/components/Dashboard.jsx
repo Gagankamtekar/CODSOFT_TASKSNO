@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { INCOME_CATEGORIES, PERIODS, getReminders, summarize, todayISO } from '../lib/finance';
 import { formatCurrency, formatDate } from '../utils/format';
-
-const blankTxn = (type = 'expense') => ({ type, amount: '', date: todayISO(), category: '', description: '' });
+import TransactionForm from './TransactionForm';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -14,15 +13,14 @@ const sumOf = (list) => list.reduce((t, p) => t + Number(p.amount), 0);
 
 export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout, onProfile }) {
   const { plan, transactions } = data;
-  const [txn, setTxn] = useState(blankTxn());
-  const [error, setError] = useState('');
+  const [editingTxn, setEditingTxn] = useState(null);
+  const [txnFilter, setTxnFilter] = useState('all');
   const [catFilters, setCatFilters] = useState({}); // { [categoryName]: 'all' | 'paid' | 'unpaid' }
 
   const s = summarize(plan, transactions);
   const reminders = getReminders(plan, s);
   const ended = todayISO() > plan.end;
   const expenseCats = Object.keys(plan.categories);
-  const categories = txn.type === 'expense' ? expenseCats : INCOME_CATEGORIES;
   const today = todayISO();
 
   // Group unpaid bills by category
@@ -40,20 +38,24 @@ export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout,
     setCatFilters((prev) => ({ ...prev, [cat]: mode }));
   };
 
-  const addTransaction = (e) => {
-    e.preventDefault();
-    const amount = Number(txn.amount);
-    if (!(amount > 0)) return setError('Enter an amount greater than 0.');
-    if (txn.date < plan.start || txn.date > plan.end) {
-      return setError(`Date must be between ${formatDate(plan.start)} and ${formatDate(plan.end)}.`);
+  const saveTransaction = (form) => {
+    if (form.date < plan.start || form.date > plan.end) {
+      return window.alert(`Date must be between ${formatDate(plan.start)} and ${formatDate(plan.end)}.`);
     }
-    const category = txn.category || categories[0];
-    onUpdate({
-      ...data,
-      transactions: [{ ...txn, category, amount, id: crypto.randomUUID() }, ...transactions],
-    });
-    setTxn({ ...blankTxn(txn.type), category, date: txn.date });
-    setError('');
+    if (editingTxn) {
+      onUpdate({
+        ...data,
+        transactions: transactions.map((t) => (t.id === editingTxn.id ? { ...t, ...form } : t)),
+      });
+      setEditingTxn(null);
+    } else {
+      onUpdate({ ...data, transactions: [{ ...form, id: crypto.randomUUID() }, ...transactions] });
+    }
+  };
+
+  const startEdit = (t) => {
+    setEditingTxn(t);
+    document.getElementById('txn-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const deleteTxn = (id) => {
@@ -101,6 +103,12 @@ export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout,
 
   const sortedTxns = [...s.inPeriod].sort((a, b) => b.date.localeCompare(a.date));
 
+  const visibleTxns = sortedTxns.filter((t) => {
+    if (txnFilter === 'all') return true;
+    if (txnFilter === 'income') return t.type === 'income';
+    return t.type === 'expense' && t.category === txnFilter;
+  });
+
   return (
     <div className="stack">
       <div className="topbar">
@@ -115,47 +123,47 @@ export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout,
         </div>
       </div>
 
-     {ended && (
-  <section className="card stack">
-    <h2>Period summary</h2>
-    <p className="muted">This {PERIODS[plan.period].toLowerCase()} period has ended.</p>
+      {ended && (
+        <section className="card stack">
+          <h2>Period summary</h2>
+          <p className="muted">This {PERIODS[plan.period].toLowerCase()} period has ended.</p>
 
-    <div className="table-scroll">
-      <table className="report">
-        <thead>
-          <tr><th>Category</th><th>Planned</th><th>Actual</th><th>Difference</th></tr>
-        </thead>
-        <tbody>
-          {expenseCats.map((c) => {
-            const planned = plan.categories[c] || 0;
-            const actual = s.byCategory[c] || 0;
-            return (
-              <tr key={c}>
-                <td>{c}</td>
-                <td>{formatCurrency(planned)}</td>
-                <td>{formatCurrency(actual)}</td>
-                <td className={planned - actual < 0 ? 'danger' : ''}>
-                  {formatCurrency(planned - actual)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+          <div className="table-scroll">
+            <table className="report">
+              <thead>
+                <tr><th>Category</th><th>Planned</th><th>Actual</th><th>Difference</th></tr>
+              </thead>
+              <tbody>
+                {expenseCats.map((c) => {
+                  const planned = plan.categories[c] || 0;
+                  const actual = s.byCategory[c] || 0;
+                  return (
+                    <tr key={c}>
+                      <td>{c}</td>
+                      <td>{formatCurrency(planned)}</td>
+                      <td>{formatCurrency(actual)}</td>
+                      <td className={planned - actual < 0 ? 'danger' : ''}>
+                        {formatCurrency(planned - actual)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-    <ul className="plain">
-      <li>Total income: {formatCurrency(s.income)}</li>
-      <li>Total expenses: {formatCurrency(s.expenses)}</li>
-      <li>Total savings: {formatCurrency(s.saved)}</li>
-      <li>Remaining balance: {formatCurrency(s.balance)}</li>
-      <li>Pending payments: {s.pendingPayments.length ? s.pendingPayments.map((p) => p.name).join(', ') : 'none'}</li>
-      <li>Savings goal: {plan.savingsGoal ? (s.goalProgress >= 1 ? 'achieved' : `${Math.round(s.goalProgress * 100)}% reached`) : 'not set'}</li>
-    </ul>
+          <ul className="plain">
+            <li>Total income: {formatCurrency(s.income)}</li>
+            <li>Total expenses: {formatCurrency(s.expenses)}</li>
+            <li>Total savings: {formatCurrency(s.saved)}</li>
+            <li>Remaining balance: {formatCurrency(s.balance)}</li>
+            <li>Pending payments: {s.pendingPayments.length ? s.pendingPayments.map((p) => p.name).join(', ') : 'none'}</li>
+            <li>Savings goal: {plan.savingsGoal ? (s.goalProgress >= 1 ? 'achieved' : `${Math.round(s.goalProgress * 100)}% reached`) : 'not set'}</li>
+          </ul>
 
-    <button className="btn primary" onClick={onNewPeriod}>Start a new period</button>
-  </section>
-)}
+          <button className="btn primary" onClick={onNewPeriod}>Start a new period</button>
+        </section>
+      )}
 
       <section className="stats">
         {stats.map((st) => (
@@ -280,74 +288,40 @@ export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout,
       </section>
 
       <div className="two-col">
-        <form className="card stack" onSubmit={addTransaction}>
-          <h3>Add transaction</h3>
-          {ended ? (
+        {ended ? (
+          <section className="card stack">
+            <h3>Add transaction</h3>
             <p className="muted">This period has ended. Start a new period to keep tracking.</p>
-          ) : (
-            <>
-              <div className="grid-2">
-                <label>
-                  Type
-                  <select
-                    value={txn.type}
-                    onChange={(e) => setTxn({ ...txn, type: e.target.value, category: '' })}
-                  >
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
-                  </select>
-                </label>
-                <label>
-                  Amount
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={txn.amount}
-                    onChange={(e) => setTxn({ ...txn, amount: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Category
-                  <select
-                    value={txn.category || categories[0]}
-                    onChange={(e) => setTxn({ ...txn, category: e.target.value })}
-                  >
-                    {categories.map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label>
-                  Date
-                  <input
-                    type="date"
-                    min={plan.start}
-                    max={plan.end}
-                    value={txn.date}
-                    onChange={(e) => setTxn({ ...txn, date: e.target.value })}
-                  />
-                </label>
-              </div>
-              <label>
-                Description
-                <input
-                  value={txn.description}
-                  placeholder="e.g. Grocery run"
-                  onChange={(e) => setTxn({ ...txn, description: e.target.value })}
-                />
-              </label>
-              {error && <p className="error">{error}</p>}
-              <button className="btn primary">Add transaction</button>
-            </>
-          )}
-        </form>
+          </section>
+        ) : (
+          <div id="txn-form" className="card">
+            <TransactionForm
+              key={editingTxn?.id ?? 'new'}
+              editing={editingTxn}
+              categories={{ expense: expenseCats, income: INCOME_CATEGORIES }}
+              onSubmit={saveTransaction}
+              onCancel={() => setEditingTxn(null)}
+            />
+          </div>
+        )}
 
-        <section className="card">
-          <h3>Transactions this period</h3>
+        <section className="card stack">
+          <div className="cat-head-row">
+            <h3>Transactions this period</h3>
+            <select value={txnFilter} onChange={(e) => setTxnFilter(e.target.value)}>
+              <option value="all">All transactions</option>
+              <option value="income">Income only</option>
+              {expenseCats.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+
           {sortedTxns.length === 0 ? (
             <p className="muted">No transactions yet.</p>
+          ) : visibleTxns.length === 0 ? (
+            <p className="muted">No transactions match this filter.</p>
           ) : (
             <ul className="plain">
-              {sortedTxns.map((t) => (
+              {visibleTxns.map((t) => (
                 <li key={t.id} className="row">
                   <span>
                     <strong>{t.description || t.category}</strong>{' '}
@@ -356,9 +330,10 @@ export default function Dashboard({ user, data, onUpdate, onNewPeriod, onLogout,
                   <span className={t.type === 'income' ? 'good' : 'danger'}>
                     {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}{' '}
                     {!ended && (
-                      <button className="btn small danger" onClick={() => deleteTxn(t.id)}>
-                        Delete
-                      </button>
+                      <>
+                        <button className="btn small" onClick={() => startEdit(t)}>Edit</button>{' '}
+                        <button className="btn small danger" onClick={() => deleteTxn(t.id)}>Delete</button>
+                      </>
                     )}
                   </span>
                 </li>
