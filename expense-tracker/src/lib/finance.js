@@ -6,6 +6,11 @@ export const SUGGESTED_CATEGORIES = [
 ];
 export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Other'];
 export const PERIODS = { daily: 'Daily', monthly: 'Monthly', yearly: 'Yearly' };
+export const DEFAULT_CATEGORIES = {
+  daily: { Food: 200, Travel: 50, Other: 50 }, // chai, nashta, jevan, transport
+  monthly: { Food: 0, Rent: 0, Electricity: 0, Travel: 0, Other: 0 },
+  yearly: { Insurance: 0, Tax: 0, Trip: 0 },
+};
 
 const pad = (n) => String(n).padStart(2, '0');
 export const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
