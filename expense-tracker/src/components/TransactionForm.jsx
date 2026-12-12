@@ -1,26 +1,23 @@
 import { useState } from 'react';
-import { CATEGORIES } from '../utils/constants';
+import { todayISO } from '../lib/finance';
 
-const today = () => new Date().toISOString().slice(0, 10);
-
-export default function TransactionForm({ onSubmit, editing, onCancel }) {
+export default function TransactionForm({ categories, onSubmit, editing, onCancel }) {
   const [form, setForm] = useState(
     editing ?? {
       type: 'expense',
       amount: '',
-      category: CATEGORIES.expense[0],
+      category: categories.expense[0] ?? '',
       description: '',
-      date: today(),
+      date: todayISO(),
     }
   );
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    // When the type changes, reset the category to a valid one for that type
     if (name === 'type') {
-      setForm((f) => ({ ...f, type: value, category: CATEGORIES[value][0] }));
+      // Reset the category to the first valid one for the new type
+      setForm((f) => ({ ...f, type: value, category: categories[value][0] ?? '' }));
     } else {
       setForm((f) => ({ ...f, [name]: value }));
     }
@@ -28,17 +25,17 @@ export default function TransactionForm({ onSubmit, editing, onCancel }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     if (!form.amount || Number(form.amount) <= 0) {
       return setError('Please enter an amount greater than 0.');
+    }
+    if (!form.category) {
+      return setError('Please choose a category.');
     }
     if (!form.date) {
       return setError('Please choose a date.');
     }
-
     setError('');
     onSubmit({ ...form, amount: Number(form.amount) });
-
     if (!editing) {
       setForm((f) => ({ ...f, amount: '', description: '' }));
     }
@@ -73,10 +70,8 @@ export default function TransactionForm({ onSubmit, editing, onCancel }) {
         <label>
           Category
           <select name="category" value={form.category} onChange={handleChange}>
-            {CATEGORIES[form.type].map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
+            {categories[form.type].map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
         </label>
