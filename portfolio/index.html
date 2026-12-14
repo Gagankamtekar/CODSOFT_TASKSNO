@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio of Gagan Kamtekar, React and MERN frontend developer." />
+  <title>Gagan Kamtekar | Frontend Developer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark">GK</span>
+        <span>Gagan Kamtekar</span>
+      </a>
+
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="nav-menu" class="nav-menu">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <a href="assets/Gagan_Kamtekar_Resume.pdf" class="btn btn-small" download>Download Resume</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="hero container">
+      <div class="hero-text reveal">
+        <p class="greeting">Hi, I'm</p>
+        <h1>Gagan Kamtekar<br />Frontend Developer / React &amp; MERN</h1>
+        <p class="lead">
+          React-focused MERN developer and 2026 BCA graduate. I build responsive interfaces,
+          reusable components, and payment integrations with Razorpay.
+        </p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="#contact" class="btn btn-outline">Contact Me</a>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal">
+        <img src="images/razorpay-payment-module-img.png" alt="Screenshot of the Razorpay Payment Module" />
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="container">
+      <div class="card about-card reveal">
+        <h2>About Me</h2>
+        <p>
+          I'm a 2026 BCA graduate from Dnyankunj College of Information Technology &amp; Management,
+          Oros (YCMOU), based in Vengurla, Maharashtra. I'm looking for a junior React or MERN role
+          where I can keep building real products.
+        </p>
+        <p>
+          I completed MERN stack training and an apprenticeship at Adnav Solutions, where I built a
+          multi-step campaign wizard and an analytics dashboard in React. I'm currently a remote
+          Frontend Development Virtual Intern at CodSoft.
+        </p>
+
+        <div class="about-meta">
+          <div>
+            <span class="meta-label">Experience</span>
+            <strong>Frontend Virtual Intern, CodSoft</strong>
+          </div>
+          <div>
+            <span class="meta-label">Education</span>
+            <strong>BCA (2026), CGPA 7.20/10</strong>
+          </div>
+          <div>
+            <span class="meta-label">Languages</span>
+            <strong>English, Marathi, Hindi</strong>
+          </div>
+        </div>
+
+        <div class="certs">
+          <span class="meta-label">Certifications</span>
+          <ul>
+            <li>MERN Stack Development, Adnav Solutions (Nov 2026)</li>
+            <li>Introduction to Generative AI Studio, Simplilearn (Oct 2024)</li>
+            <li>Programming with Python 3.x</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class="container">
+      <h2 class="section-title">Technical Skills</h2>
+
+      <div class="skill-group reveal">
+        <h3>Frontend</h3>
+        <div class="chips">
+          <span class="chip" data-level="85">HTML5 <em>85%</em></span>
+          <span class="chip" data-level="80">CSS3 <em>80%</em></span>
+          <span class="chip" data-level="80">JavaScript (ES6+) <em>80%</em></span>
+          <span class="chip" data-level="80">React.js <em>80%</em></span>
+          <span class="chip" data-level="75">Bootstrap <em>75%</em></span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <h3>Backend &amp; Database</h3>
+        <div class="chips">
+          <span class="chip" data-level="65">Node.js &amp; Express.js <em>65%</em></span>
+          <span class="chip" data-level="60">MongoDB <em>60%</em></span>
+          <span class="chip" data-level="60">MySQL <em>60%</em></span>
+          <span class="chip" data-level="70">REST APIs</span>
+          <span class="chip" data-level="70">Razorpay Integration</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <h3>Tools &amp; Other</h3>
+        <div class="chips">
+          <span class="chip" data-level="75">Git &amp; GitHub <em>75%</em></span>
+          <span class="chip">Vite</span>
+          <span class="chip">Postman</span>
+          <span class="chip">Vercel</span>
+          <span class="chip">Render</span>
+          <span class="chip">Python</span>
+          <span class="chip">Kivy</span>
+          <span class="chip">Ollama (Llama 3)</span>
+          <span class="chip">SpeechBrain</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="container">
+      <div class="section-head">
+        <h2 class="section-title">Featured Projects</h2>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="react">React</button>
+          <button class="filter-btn" data-filter="python">Python</button>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        <!-- Project 1 -->
+        <article class="project-card reveal" data-category="react">
+          <img src="images/razorpay-payment-module-img.png" alt="Screenshot of the Razorpay Payment Module" loading="lazy" />
+          <div class="project-body">
+            <h3>Razorpay Payment Module</h3>
+            <div class="tags"><span>React</span><span>Razorpay</span><span>Node.js</span></div>
+            <p>
+              A reusable React payment component that opens Razorpay Checkout. Orders are created
+              server-side, payments are verified with HMAC-SHA256, and admin APIs handle payment
+              history and refunds.
+            </p>
+            <div class="project-links">
+              <a href="https://github.com/Gagankamtekar/razorpay-payment-module-web" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="project-card reveal" data-category="react">
+          <img src="images/My To-Do List.png" alt="Screenshot of the To-Do List application" loading="lazy" />
+          <div class="project-body">
+            <h3>To-Do &amp; Task Management App</h3>
+            <div class="tags"><span>React</span><span>Full-Stack</span><span>MongoDB</span></div>
+            <p>
+              A full-stack task manager built during my CodSoft internship. It includes search,
+              starred and completed views, priority levels, due dates, dark mode, sign-up and login,
+              and push notification reminders.
+            </p>
+            <div class="project-links">
+              <a href="https://github.com/Gagankamtekar/CODSOFT_TASKSNO/tree/main/task-2-todo" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://codsoft-tasks-six.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="project-card reveal" data-category="python">
+          <img src="images/mayra.png" alt="Screenshot of the Mayra AI assistant" loading="lazy" />
+          <div class="project-body">
+            <h3>Mayra: Local AI Assistant</h3>
+            <div class="tags"><span>Python</span><span>Kivy</span><span>Ollama</span></div>
+            <p>
+              An agentic AI assistant with a Kivy interface that runs Llama 3 locally through Ollama.
+              It uses SpeechBrain voice biometrics to recognize the user and stores data in MySQL.
+            </p>
+            <div class="project-links">
+              <!-- Replace with the repository URL, or delete this link if there is none -->
+              <a href="https://github.com/Gagankamtekar" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="container">
+      <div class="card contact-card reveal">
+        <div class="contact-info">
+          <h2>Ready to build something together?</h2>
+          <p>I'm open to junior React and MERN roles. Send a message and I'll get back to you.</p>
+          <div class="contact-links">
+            <div><span class="meta-label">Email</span><a href="mailto:kamtekargagan@gmail.com">kamtekargagan@gmail.com</a></div>
+            <div><span class="meta-label">Phone</span><a href="tel:+917769053671">+91 77690 53671</a></div>
+            <div>
+              <span class="meta-label">Social</span>
+              <span class="social">
+                <a href="https://github.com/Gagankamtekar" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/gagan-kamtekar" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              </span>
+            </div>
+          </div>
+          <a href="assets/Gagan_Kamtekar_Resume.pdf" class="btn btn-outline" download>Download Resume (PDF)</a>
+        </div>
+
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" />
+            <small class="error-msg" id="name-error"></small>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" />
+            <small class="error-msg" id="email-error"></small>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" placeholder="Your message"></textarea>
+            <small class="error-msg" id="message-error"></small>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+          <p id="form-status" class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Gagan Kamtekar. All rights reserved. Built with HTML, CSS &amp; JavaScript.</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
